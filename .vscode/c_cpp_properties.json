@@ -1,0 +1,23 @@
+{
+    "configurations": [
+        {
+            "name": "AURIX TC377 (TASKING)",
+            "compilerPath": "",
+            "intelliSenseMode": "windows-gcc-x86",
+            "cStandard": "c99",
+            "cppStandard": "c++14",
+            "includePath": [
+                "${workspaceFolder}",
+                "${workspaceFolder}/user",
+                "${workspaceFolder}/code",
+                "${workspaceFolder}/libraries/**",
+                "D:/AURIX/AURIX-Studio-1.10.40/tools/Compilers/Tasking_1.1r8/ctc/include"
+            ],
+            "defines": [
+                "__TASKING__",
+                "__CPU__=tc37x"
+            ]
+        }
+    ],
+    "version": 4
+}
