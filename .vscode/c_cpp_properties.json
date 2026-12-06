@@ -17,6 +17,37 @@
                 "__TASKING__",
                 "__CPU__=tc37x"
             ]
+        },
+        {
+            "name": "GROL (AURIX TC377TP / Tasking)",
+            "compilerPath": "",
+            "includePath": [
+                "${workspaceFolder}/user",
+                "${workspaceFolder}/code",
+                "${workspaceFolder}/libraries/zf_common",
+                "${workspaceFolder}/libraries/zf_components",
+                "${workspaceFolder}/libraries/zf_device",
+                "${workspaceFolder}/libraries/zf_driver",
+                "${workspaceFolder}/libraries/infineon_libraries/**",
+                "D:/ADS/AURIX-Studio-1.10.40/tools/Compilers/Tasking_1.1r8/ctc/include",
+                "D:/ADS/AURIX-Studio-1.10.40/tools/Compilers/Tasking_1.1r8/ctc/include.stl",
+                "D:/ADS/AURIX-Studio-1.10.40/tools/Compilers/Tasking_1.1r8/ctc/include.cxx"
+            ],
+            "defines": [
+                "__TASKING__",
+                "__TRICORE__"
+            ],
+            "cStandard": "c11",
+            "cppStandard": "c++14",
+            "intelliSenseMode": "windows-gcc-x64",
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/user",
+                    "${workspaceFolder}/code",
+                    "${workspaceFolder}/libraries"
+                ],
+                "limitSymbolsToIncludedHeaders": false
+            }
         }
     ],
     "version": 4
