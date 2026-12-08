@@ -46,15 +46,14 @@ int core0_main(void)
     clock_init();                   // 获取时钟频率<务必保留>
     debug_init();                   // 初始化默认调试串口
     // 此处编写用户代码 例如外设初始化代码等
+    my_camera_init();               // 摄像头初始化
 
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();         // 等待所有核心初始化完毕
     while (TRUE)
     {
         // 此处编写需要循环执行的代码
-        //fuminyuan111
-
-        //嗡嗡嗡嗡嗡嗡aaaaa66666 9999  88888 66666
+        memcpy(my_camera_gray, mt9v03x_image, MT9V03X_IMAGE_SIZE);  // 将摄像头采集到的图像数据拷贝到灰度图像数组中
         // 此处编写需要循环执行的代码
     }
 }
