@@ -75,12 +75,12 @@ uint8 Ostu(uint8 index[MT9V03X_H][MT9V03X_W])
 void set_image_binary(uint8 threshold)
 {
     uint8 temp_value;     //Í¼ÏñµÄ»Ò¶ÈÖµ
-    for(uint8 i = 0; i < MT9V03X_H; i++)
-        {
+    for(uint8 i = 0; i < 40; i++)
+     {
             for(uint8 j = 0; j < MT9V03X_W; j++)
             {
                 temp_value = my_camera_gray[i][j];
-                if(temp_value < threshold)
+                if(temp_value < threshold + 10)
                 {
                     my_camera_binary[i][j] = 0;
                 }
@@ -89,11 +89,22 @@ void set_image_binary(uint8 threshold)
                     my_camera_binary[i][j] = 255;
                 }
             }
-
-
-
-        }
-
+     }
+     for(uint8 i = 40;i < MT9V03X_H;i++)
+     {
+         for(uint8 j = 0;j < MT9V03X_W; j++)
+         {
+             temp_value = my_camera_gray[i][j];
+             if(temp_value < threshold)
+             {
+                 my_camera_binary[i][j] = 0;
+             }
+             else
+             {
+                 my_camera_binary[i][j] = 255;
+             }
+         }
+     }
 }
 
 uint8 my_camera_init(void)
