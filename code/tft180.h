@@ -3,7 +3,7 @@
 
 #include "zf_device_tft180.h"
 
-
+void my_screen_init(void);
 
 
 

@@ -9,11 +9,11 @@ double gy = 0;
 double gz = 0;
 
 void imu_write(uint8 RegAddress, uint8 data){
-	i2c_write(MPU_ADDRESS,RegAddress,data);
+
 }
 
 void imu_reads(uint8 RegAddress, uint8 *buf, uint8 len){
-	i2c_reads(MPU_ADDRESS, RegAddress, buf, len);
+
 }
 
 uint8 imu_read(uint8 RegAddress){
@@ -23,7 +23,7 @@ uint8 imu_read(uint8 RegAddress){
 }
 
 void get_imu_all_data(void){
-		mpu_reads(0x3B, IMU_DATA, 14);
+		imu_reads(0x3B, IMU_DATA, 14);
 		short int ax1 = ((IMU_DATA[0]<<8)|IMU_DATA[1]);		ax = (double)ax1/ACCEL_SCALE;
 		short int ay1 = ((IMU_DATA[2]<<8)|IMU_DATA[3]);		ay = (double)ay1/ACCEL_SCALE;
 		short int az1 = ((IMU_DATA[4]<<8)|IMU_DATA[5]);		az = (double)az1/ACCEL_SCALE;
