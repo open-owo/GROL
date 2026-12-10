@@ -140,6 +140,45 @@ static uint8 fine_white_runs(uint8 y,WhiteRun runs[CAMERA_MAX_WHITE_RUNS])
   }
 
 
+//0表示还没有编号，白块编号从1开始
+static uint16 region_parent[CAMERA_MAX_REGIONS + 1];
+WhiteRegion camera_regions[CAMERA_MAX_REGIONS + 1];
+
+//顺着编号的关系，找到这个白块现在的代表编号
+static uint16 region_root(uint16 label)
+{
+    while(region_parent[label] != label)
+    {
+        region_parent[label] = region_parent[region_parent[label]];
+        label = region_parent[label];
+    }
+    return label;
+}
+//两块相连时，合并他们的面积和边界，返回合并后的编号
+static uint16 merge_region(uint16 a,uint16 b)
+{
+    a = region_root(a);
+    b = region_root(b);
+    if(a ==b ) return a;    //已经合并过，面积只算一次
+
+    if(camera_regions[a].area < camera_regions[b].region)
+    {
+        uint16 temp = a;
+        a = b;
+        b = temp;
+    }
+
+    region_parent[b] = a;
+    WhiteRegion *keep = &camera_regions[a];
+    const  WhiteRegion *other = &camera_regions[b];
+
+    keep->area += other->area;
+    if(other->left < keep->left)       keep->left = other->left;
+    if(other->right > keep->right)       keep->right = other->right;
+    if(other->top < keep->top)         keep->top = other->top;
+    if(other->buttom > keep->buttom)         keep->buttom = other->buttom;
+    return a;
+}
 
 
 
@@ -150,3 +189,7 @@ uint8 my_camera_init(void)
     uint8 status = mt9v03x_init();
     return status;
 }
+
+
+
+
