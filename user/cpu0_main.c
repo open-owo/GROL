@@ -60,7 +60,7 @@ int core0_main(void)
 
         img_threshold = Ostu(my_camera_gray);
         set_image_binary(img_threshold);
-        tft180_show_int(5, 90, img_threshold, 3);
+        tft180_show_int(5, 90, img_threshold, 3);           //p
         tft180_show_gray_image(0,0,my_camera_binary[0],MT9V03X_W,MT9V03X_H,128,81,0);      //显示二值化图像
 
         // 此处编写需要循环执行的代码
