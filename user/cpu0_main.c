@@ -33,8 +33,6 @@
 * 2022-11-03       pudding            first version
 ************************************************=********************************************************************/
 #include "zf_common_headfile.h"
-#include <math.h>
-#include <stdio.h>
 #pragma section all "cpu0_dsram"
 // 将本语句与#pragma section all restore语句之间的全局变量都放在CPU0的RAM中
 
@@ -57,14 +55,6 @@ int core0_main(void)
     get_imu_all_data();
     kalman_init(&kal_x, get_roll(), 1, 4, 0.01, 0.001, 1000000);
     kalman_init(&kal_y, get_pitch(), 1, 4, 0.01, 0.001, 500);
-    tft180_set_font(TFT180_6X8_FONT);
-    tft180_show_string(6, 10, "Pacc deg");
-    tft180_show_string(6, 28, "Pkf  deg");
-    tft180_show_string(6, 46, "Gx   d/s");
-    tft180_show_string(6, 64, "Gy   d/s");
-    tft180_show_string(6, 82, "Gz   d/s");
-    tft180_show_string(6, 100, "|A|  g");
-
     pit_ms_init(CCU60_CH0, 1);
     interrupt_global_enable(0);
     while (TRUE)
@@ -83,21 +73,12 @@ int core0_main(void)
             tickms1 = 0;
         }
         if(tickms50>=50){
-            char value[8];
-            const float acc_magnitude = sqrtf((float)(ax * ax + ay * ay + az * az));
-
-            snprintf(value, sizeof(value), "%7.1f", get_pitch());
-            tft180_show_string(68, 10, value);
-            snprintf(value, sizeof(value), "%7.1f", kal_y.angle);
-            tft180_show_string(68, 28, value);
-            snprintf(value, sizeof(value), "%+7.1f", gx);
-            tft180_show_string(68, 46, value);
-            snprintf(value, sizeof(value), "%+7.1f", gy);
-            tft180_show_string(68, 64, value);
-            snprintf(value, sizeof(value), "%+7.1f", gz);
-            tft180_show_string(68, 82, value);
-            snprintf(value, sizeof(value), "%7.3f", acc_magnitude);
-            tft180_show_string(68, 100, value);
+            char string1[20];
+            char string2[20];
+            sprintf(string1, "%.1f",get_pitch());
+            tft180_show_string(5, 110, string1);
+            sprintf(string2, "%.1f",kal_y.angle);
+            tft180_show_string(5, 130, string2);
             tickms50=0;
         }
         // 此处编写需要循环执行的代码
