@@ -75,12 +75,12 @@ uint8 Ostu(uint8 index[MT9V03X_H][MT9V03X_W])
 void set_image_binary(uint8 threshold)
 {
     uint8 temp_value;     //图像的灰度值
-    for(uint8 i = 0; i < MT9V03X_H; i++)
-        {
+    for(uint8 i = 0; i < 40; i++)
+     {
             for(uint8 j = 0; j < MT9V03X_W; j++)
             {
                 temp_value = my_camera_gray[i][j];
-                if(temp_value < threshold)
+                if(temp_value < threshold + 10)
                 {
                     my_camera_binary[i][j] = 0;
                 }
@@ -89,15 +89,107 @@ void set_image_binary(uint8 threshold)
                     my_camera_binary[i][j] = 255;
                 }
             }
+     }
+     for(uint8 i = 40;i < MT9V03X_H;i++)
+     {
+         for(uint8 j = 0;j < MT9V03X_W; j++)
+         {
+             temp_value = my_camera_gray[i][j];
+             if(temp_value < threshold)
+             {
+                 my_camera_binary[i][j] = 0;
+             }
+             else
+             {
+                 my_camera_binary[i][j] = 255;
+             }
+         }
+     }
+}
 
+//扫描第y行，把每段，把每段白色区间存到runs，返回白段数量
+static uint8 fine_white_runs(uint8 y,WhiteRun runs[CAMERA_MAX_WHITE_RUNS])
+{
+    uint16 x = 0;
+    uint8 count = 0;
 
+    if(y >= MT9V03X_H)
+    {
+        return 0;
+    }
 
+    while(x < MT9V03X_W)
+    {
+        if(my_camera_binary[y][x] != 255)
+        {
+            x++;
+            continue;
         }
 
+        runs[count].left = (uint8) x;
+        //沿着这一段往右走，直到碰到黑点或右边界
+        while(x < MT9V03X_W && my_camera_binary[y][x] == 255)
+        {
+            x++;
+        }
+        runs[count].right = (uint8) (x-1);
+        count ++;
+    }
+
+    return count;
+  }
+
+
+//0表示还没有编号，白块编号从1开始
+static uint16 region_parent[CAMERA_MAX_REGIONS + 1];
+WhiteRegion camera_regions[CAMERA_MAX_REGIONS + 1];
+
+//顺着编号的关系，找到这个白块现在的代表编号
+static uint16 region_root(uint16 label)
+{
+    while(region_parent[label] != label)
+    {
+        region_parent[label] = region_parent[region_parent[label]];
+        label = region_parent[label];
+    }
+    return label;
 }
+//两块相连时，合并他们的面积和边界，返回合并后的编号
+static uint16 merge_region(uint16 a,uint16 b)
+{
+    a = region_root(a);
+    b = region_root(b);
+    if(a ==b ) return a;    //已经合并过，面积只算一次
+
+    if(camera_regions[a].area < camera_regions[b].region)
+    {
+        uint16 temp = a;
+        a = b;
+        b = temp;
+    }
+
+    region_parent[b] = a;
+    WhiteRegion *keep = &camera_regions[a];
+    const  WhiteRegion *other = &camera_regions[b];
+
+    keep->area += other->area;
+    if(other->left < keep->left)       keep->left = other->left;
+    if(other->right > keep->right)       keep->right = other->right;
+    if(other->top < keep->top)         keep->top = other->top;
+    if(other->buttom > keep->buttom)         keep->buttom = other->buttom;
+    return a;
+}
+
+
+
+
 
 uint8 my_camera_init(void)
 {
     uint8 status = mt9v03x_init();
     return status;
 }
+
+
+
+
