@@ -16,12 +16,12 @@ uint8 imu_read(){
 
 void get_imu_all_data(void){
 		imu_read();
-		ax = imu660ra_acc_x;
-		ay = imu660ra_acc_y;
-		az = imu660ra_acc_z;
-		gx = imu660ra_gyro_x;
-		gy = imu660ra_gyro_y;
-		gz = imu660ra_gyro_z;
+		ax = imu660ra_acc_x / 4096.0f;
+		ay = imu660ra_acc_y / 4096.0f;
+		az = imu660ra_acc_z / 4096.0f;
+		gx = imu660ra_gyro_x / 16.4f;
+		gy = imu660ra_gyro_y / 16.4f;
+		gz = imu660ra_gyro_z / 16.4f;
 }
 
 void IMU_init(){
@@ -33,3 +33,12 @@ void IMU_init(){
            break;
     }
 }
+
+float get_roll(){
+	return atan2f(ay, az) * (180.0f / PI);
+}
+
+float get_pitch(){
+	return atan2f(-ax, sqrtf(ay * ay + az * az)) * (180.0f / PI);
+}
+

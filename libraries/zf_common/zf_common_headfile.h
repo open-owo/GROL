@@ -122,6 +122,9 @@
 #include "MY_camera.h"
 #include "tft180.h"
 #include "IMU.h"
+#include "kalman.h"
+#include "mymath.h"
+#include "isr.h"
 //=====================================================”√ªß≤„=======================================================
 #endif
 

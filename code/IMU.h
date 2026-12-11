@@ -13,5 +13,7 @@ extern double gz;
 uint8 imu_read();
 void get_imu_all_data(void);
 void IMU_init(void);
+float get_roll();
+float get_pitch();
 
 #endif

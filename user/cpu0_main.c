@@ -33,12 +33,13 @@
 * 2022-11-03       pudding            first version
 ************************************************=********************************************************************/
 #include "zf_common_headfile.h"
+#include <math.h>
+#include <stdio.h>
 #pragma section all "cpu0_dsram"
 // 将本语句与#pragma section all restore语句之间的全局变量都放在CPU0的RAM中
 
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
+ium_kalman kal_x = {0};
+ium_kalman kal_y = {0};
 
 // **************************** 代码区域 ****************************
 int core0_main(void)
@@ -49,20 +50,56 @@ int core0_main(void)
 
     my_camera_init();//摄像头初始化
     my_screen_init();//屏幕初始化
+    IMU_init();
     
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();         // 等待所有核心初始化完毕
+    get_imu_all_data();
+    kalman_init(&kal_x, get_roll(), 1, 4, 0.01, 0.001, 1000000);
+    kalman_init(&kal_y, get_pitch(), 1, 4, 0.01, 0.001, 500);
+    tft180_set_font(TFT180_6X8_FONT);
+    tft180_show_string(6, 10, "Pacc deg");
+    tft180_show_string(6, 28, "Pkf  deg");
+    tft180_show_string(6, 46, "Gx   d/s");
+    tft180_show_string(6, 64, "Gy   d/s");
+    tft180_show_string(6, 82, "Gz   d/s");
+    tft180_show_string(6, 100, "|A|  g");
 
+    pit_ms_init(CCU60_CH0, 1);
+    interrupt_global_enable(0);
     while (TRUE)
     {
         // 此处编写需要循环执行的代码
-        memcpy(my_camera_gray, mt9v03x_image, sizeof(my_camera_gray));  //复制图像数组
 
-        img_threshold = Ostu(my_camera_gray);
-        set_image_binary(img_threshold);
-        tft180_show_int(5, 90, img_threshold, 3);
-        tft180_show_gray_image(0,0,my_camera_binary[0],MT9V03X_W,MT9V03X_H,128,81,0);      //显示二值化图像
+        // memcpy(my_camera_gray, mt9v03x_image, sizeof(my_camera_gray));  //复制图像数组
+        // img_threshold = Ostu(my_camera_gray);
+        // set_image_binary(img_threshold);
+        // tft180_show_int(5, 90, img_threshold, 3);
+        // tft180_show_gray_image(0,0,my_camera_binary[0],MT9V03X_W,MT9V03X_H,128,81,0);      //显示二值化图像
+        if(tickms1){
+            get_imu_all_data();
+            kalman_updata(&kal_x, get_roll(), gx, 1/1000.0f);
+            kalman_updata(&kal_y, get_pitch(), gy, 1/1000.0f);
+            tickms1 = 0;
+        }
+        if(tickms50>=50){
+            char value[8];
+            const float acc_magnitude = sqrtf((float)(ax * ax + ay * ay + az * az));
 
+            snprintf(value, sizeof(value), "%7.1f", get_pitch());
+            tft180_show_string(68, 10, value);
+            snprintf(value, sizeof(value), "%7.1f", kal_y.angle);
+            tft180_show_string(68, 28, value);
+            snprintf(value, sizeof(value), "%+7.1f", gx);
+            tft180_show_string(68, 46, value);
+            snprintf(value, sizeof(value), "%+7.1f", gy);
+            tft180_show_string(68, 64, value);
+            snprintf(value, sizeof(value), "%+7.1f", gz);
+            tft180_show_string(68, 82, value);
+            snprintf(value, sizeof(value), "%7.3f", acc_magnitude);
+            tft180_show_string(68, 100, value);
+            tickms50=0;
+        }
         // 此处编写需要循环执行的代码
     }
 }
