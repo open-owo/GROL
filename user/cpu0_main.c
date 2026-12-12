@@ -82,6 +82,52 @@ int core0_main(void)
             tft180_show_string(5, 130, string2);
             tickms50=0;
         }
+
+        uint16 region_count = camera_find_regions();
+        uint16 gate_count = 0;
+        GateCenter gate_centers[CAMERA_MAX_GATES];  // 下标 0、1、2 各存一扇门
+
+        for (uint16 i = 0; i < region_count; ++i)
+        {
+            const WhiteRegion *r = &camera_regions[i];
+            if (!camera_is_gate_body(r)) continue;
+           uint16 color = RGB565_CYAN;
+            if (camera_has_gate_beam(r))
+            {
+               color = RGB565_GREEN;
+
+                // 第一扇门进来时 gate_count 为 0，所以写到数组下标 0。
+                // 先存后加，才能按 0、1、2 的顺序写入。
+                if (gate_count < CAMERA_MAX_GATES)
+                {
+                    gate_centers[gate_count] = camera_gate_center(r);
+                }
+
+                // 统计全部通过验证的门。误检到第 4 扇时，计数仍会显示 4。
+                ++gate_count;
+            }
+            uint16 x0 = r->left * 128 / MT9V03X_W;
+            uint16 x1 = r->right * 128 / MT9V03X_W;
+            uint16 y0 = r->top * 81 / MT9V03X_H;
+            uint16 y1 = r->bottom * 81 / MT9V03X_H;
+
+            tft180_draw_line(x0, y0, x1, y0, color);
+            tft180_draw_line(x1, y0, x1, y1, color);
+            tft180_draw_line(x1, y1, x0, y1, color);
+            tft180_draw_line(x0, y1, x0, y0, color);
+        }
+        // 只读本帧实际存进去的中心，最多读取数组里的 3 个位置。
+            for (uint16 i = 0; i < gate_count && i < CAMERA_MAX_GATES; ++i)
+            {
+                // 数组里存的是 188×120 原图坐标，画十字时才换算到 128×81。
+                uint16 sx = gate_centers[i].x * 128 / MT9V03X_W;
+                uint16 sy = gate_centers[i].y * 81 / MT9V03X_H;
+
+                tft180_draw_line(sx - 1, sy, sx + 1, sy, RGB565_GREEN);
+                tft180_draw_line(sx, sy - 1, sx, sy + 1, RGB565_GREEN);
+            }
+        tft180_show_int(65, 90, gate_count, 2);
+
         // 此处编写需要循环执行的代码
     }
 }
