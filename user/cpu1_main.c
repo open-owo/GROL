@@ -47,7 +47,7 @@ void core1_main(void)
     disable_Watchdog();                     // 关闭看门狗
     interrupt_global_enable(0);             // 打开全局中断
     // 此处编写用户代码 例如外设初始化代码等
-    motor_init(&motor_forward, &motor_forward_pid, ATOM0_CH2_P21_4, P21_5, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9, 5);
+    motor_init(&motor_forward, &motor_forward_pid, P21_5, ATOM0_CH2_P21_4, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9, 5);
     motor_setPID(&motor_forward, 10, 0, 0);
     IMU_init();
     setMotorSpeed(&motor_forward, 500);
