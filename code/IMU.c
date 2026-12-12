@@ -7,7 +7,7 @@ double gx = 0;
 double gy = 0;
 double gz = 0;
 
-uint8 imu_read(){
+uint8 imu_read(void){
 	uint8 buf = {0};
 	imu660ra_get_acc();
     imu660ra_get_gyro();
@@ -24,7 +24,7 @@ void get_imu_all_data(void){
 		gz = imu660ra_gyro_z / 16.4f;
 }
 
-void IMU_init(){
+void IMU_init(void){
 	while(1)
     {
        if(imu660ra_init())
@@ -34,11 +34,11 @@ void IMU_init(){
     }
 }
 
-float get_roll(){
+float get_roll(void){
 	return atan2f(ay, az) * (180.0f / PI);
 }
 
-float get_pitch(){
+float get_pitch(void){
 	return atan2f(-ax, sqrtf(ay * ay + az * az)) * (180.0f / PI);
 }
 

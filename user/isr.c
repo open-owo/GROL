@@ -40,25 +40,20 @@
 // 简单点说实际上进入中断后TC系列的硬件自动调用了 interrupt_global_disable(); 来拒绝响应任何的中断，因此需要我们自己手动调用 interrupt_global_enable(0); 来开启中断的响应。
 
 // **************************** PIT中断函数 ****************************
-volatile uint8 tickms1 = 0;
-volatile uint8 tickms50 = 0;
 IFX_INTERRUPT(cc60_pit_ch0_isr, CCU6_0_CH0_INT_VECTAB_NUM, CCU6_0_CH0_ISR_PRIORITY)
 {
     interrupt_global_enable(0);                     // 开启中断嵌套
     pit_clear_flag(CCU60_CH0);
-    tickms1=1;
-    if(tickms50 < 50) tickms50++;
 }
 
-
+volatile uint8 cpu1tickms5 = 0;
+volatile uint8 cpu1tickms50 = 0;
 IFX_INTERRUPT(cc60_pit_ch1_isr, CCU6_0_CH1_INT_VECTAB_NUM, CCU6_0_CH1_ISR_PRIORITY)
 {
     interrupt_global_enable(0);                     // 开启中断嵌套
     pit_clear_flag(CCU60_CH1);
-
-
-
-
+    if(cpu1tickms5 < 5) cpu1tickms5++;
+    if(cpu1tickms50 < 50) cpu1tickms50++;
 }
 
 IFX_INTERRUPT(cc61_pit_ch0_isr, CCU6_1_CH0_INT_VECTAB_NUM, CCU6_1_CH0_ISR_PRIORITY)

@@ -1,0 +1,6 @@
+[6844:19468:1212/170318.812:WARNING:t_skinfilemap.cpp(68)] SGRenderLog:CheckUpdate newMem.OpenMem Suc, szNewMem:Local\sgime_skin.v2.filemap.sogouime
+[6844:19468:1212/170318.812:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[6844:19468:1212/170318.812:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:2
+[6844:19468:1212/170318.826:WARNING:t_skinfilemap.cpp(68)] SGRenderLog:CheckUpdate newMem.OpenMem Suc, szNewMem:Local\sgime_skin.Dpi144.v2.filemap.sogouime
+[6844:19468:1212/170318.826:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:2
+[6844:19468:1212/170318.826:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:2

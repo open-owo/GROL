@@ -5,8 +5,8 @@
 
 #define DT      1//ms
 
-void update_attitude();
-float get_angle_roll();
-float get_angle_pitch();
+void update_attitude(void);
+float get_angle_roll(void);
+float get_angle_pitch(void);
 
 #endif

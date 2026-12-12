@@ -37,28 +37,51 @@
 #pragma section all "cpu1_dsram"
 // 将本语句与#pragma section all restore语句之间的全局变量都放在CPU1的RAM中
 
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
-// 本例程是开源库空工程 可用作移植或者测试各类内外设
-
+arrPID motor_forward_pid = {0};
+motor motor_forward = {0};
+ium_kalman kal_x = {0};
+ium_kalman kal_y = {0};
 // **************************** 代码区域 ****************************
 void core1_main(void)
 {
     disable_Watchdog();                     // 关闭看门狗
     interrupt_global_enable(0);             // 打开全局中断
     // 此处编写用户代码 例如外设初始化代码等
-
-
-
-
+    motor_init(&motor_forward, &motor_forward_pid, ATOM0_CH2_P21_4, P21_5, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9, 5);
+    motor_setPID(&motor_forward, 10, 0, 0);
+    IMU_init();
+    setMotorSpeed(&motor_forward, 500);
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();                 // 等待所有核心初始化完毕
+    
+    // get_imu_all_data();
+    // kalman_init(&kal_x, get_roll(), 1, 4, 0.01, 0.001, 500);
+    // kalman_init(&kal_y, get_pitch(), 1, 4, 0.01, 0.001, 500);
+
+    pit_ms_init(CCU60_CH1, 1);
+    interrupt_global_enable(0);
+    tft180_show_string(5, 110, "string1");
     while (TRUE)
     {
         // 此处编写需要循环执行的代码
-
-
-
+        if(cpu1tickms5 >= 5){
+            // Encoder_Update(&motor_forward);
+            // motorPID(&motor_forward);
+            // updateMotorSpeed(&motor_forward);
+            get_imu_all_data();
+            kalman_updata(&kal_x, get_roll(), gx, 5/1000.0f);
+            kalman_updata(&kal_y, get_pitch(), gy, 5/1000.0f);
+            cpu1tickms5 = 0;
+        }
+        // if(cpu1tickms50>=50){
+        //     char string1[20];
+        //     char string2[20];
+        //     sprintf(string1, "%.1f",get_pitch());
+        //     tft180_show_string(5, 110, string1);
+        //     sprintf(string2, "%.1f",kal_y.angle);
+        //     tft180_show_string(5, 130, string2);
+        //     cpu1tickms50=0;
+        // }
 
         // 此处编写需要循环执行的代码
     }

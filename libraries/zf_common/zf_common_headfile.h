@@ -125,6 +125,8 @@
 #include "kalman.h"
 #include "mymath.h"
 #include "isr.h"
+#include "PID.h"
+#include "motor.h"
 //=====================================================”√ªß≤„=======================================================
 #endif
 

@@ -5,11 +5,11 @@ static float angle_pitch = 0.0f;
 
 static float K = 0.98f;
 
-#ifndef PI                  ( 3.1415926535898 )
+#ifndef PI
 #define PI                  ( 3.1415926535898 )
 #endif
 
-void update_attitude() {
+void update_attitude(void) {
     float accel_roll  = atan2f(ay, az) * 180.0f / PI;
     float gyro_roll  = gx * (DT/1000);
     angle_roll  = K * (angle_roll  + gyro_roll)  + (1.0f - K) * accel_roll;
@@ -19,10 +19,10 @@ void update_attitude() {
     angle_pitch  = K * (angle_pitch  + gyro_pitch)  + (1.0f - K) * accel_pitch;
 }
 
-float get_angle_roll(){
+float get_angle_roll(void){
     return angle_roll;
 }
 
-float get_angle_pitch(){
+float get_angle_pitch(void){
     return angle_pitch;
 }

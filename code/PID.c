@@ -1,5 +1,18 @@
 #include "PID.h"
 
+void pid_init(arrPID* pid){
+	pid->current = 0;
+	pid->target = 0;
+	pid->kp = 0;
+	pid->ki = 0;
+	pid->kd = 0;
+	pid->error = 0;
+	pid->lastError = 0;
+	pid->lastLastError = 0;
+	pid->sumError = 0;
+
+}
+
 float positionPID(float error, float lastError, float sumError, float kp, float ki, float kd){
 	return kp*error+ki*sumError+kd*(error - lastError);
 }
