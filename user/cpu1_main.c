@@ -50,7 +50,7 @@ void core1_main(void)
     motor_init(&motor_forward, &motor_forward_pid, P21_5, ATOM0_CH2_P21_4, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9, 5);
     motor_setPID(&motor_forward, 10, 0, 0);
     IMU_init();
-    setMotorSpeed(&motor_forward, 500);
+    setMotorSpeed(&motor_forward, 800);
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();                 // 等待所有核心初始化完毕
     
