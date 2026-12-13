@@ -188,6 +188,7 @@ void core1_main(void)
     vofa_init(UART_2, 460800, UART2_TX_P10_5, UART2_RX_P10_6);
     // setTargetSpeed(&motor_forward, 1000);
     setMotorSpeed(&motor_forward, 10000);
+    setMotorSpeed(&motor_forward, 800);
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();                 // 等待所有核心初始化完毕
     
