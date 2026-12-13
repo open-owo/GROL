@@ -108,36 +108,36 @@ void set_image_binary(uint8 threshold)
 }
 
 //扫描第y行，把每段白色区间存到runs，返回白段数量
-static uint8 fine_white_runs(uint8 y,WhiteRun runs[CAMERA_MAX_WHITE_RUNS])
-{
-    uint16 x = 0;
-    uint8 count = 0;
+// static uint8 fine_white_runs(uint8 y,WhiteRun runs[CAMERA_MAX_WHITE_RUNS])
+// {
+//     uint16 x = 0;
+//     uint8 count = 0;
 
-    if(y >= MT9V03X_H)
-    {
-        return 0;
-    }
+//     if(y >= MT9V03X_H)
+//     {
+//         return 0;
+//     }
 
-    while(x < MT9V03X_W)
-    {
-        if(my_camera_binary[y][x] != 255)
-        {
-            x++;
-            continue;
-        }
+//     while(x < MT9V03X_W)
+//     {
+//         if(my_camera_binary[y][x] != 255)
+//         {
+//             x++;
+//             continue;
+//         }
 
-        runs[count].left = (uint8) x;
-        //沿着这一段往右走，直到碰到黑点或右边界
-        while(x < MT9V03X_W && my_camera_binary[y][x] == 255)
-        {
-            x++;
-        }
-        runs[count].right = (uint8) (x-1);
-        count ++;
-    }
+//         runs[count].left = (uint8) x;
+//         //沿着这一段往右走，直到碰到黑点或右边界
+//         while(x < MT9V03X_W && my_camera_binary[y][x] == 255)
+//         {
+//             x++;
+//         }
+//         runs[count].right = (uint8) (x-1);
+//         count ++;
+//     }
 
-    return count;
-  }
+//     return count;
+//   }
 
 
 //0表示还没有编号，白块编号从1开始
