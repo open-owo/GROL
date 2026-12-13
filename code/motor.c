@@ -1,16 +1,15 @@
 #include "motor.h"
 
-void motor_init(motor* m,arrPID* pid, DIR_PIN pin, PWM_CHANNEL channel, ENCODER encoder, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin, uint16 dt_ms)
+void motor_init(motor* m,arrPID* pid, DIR_PIN pin, PWM_CHANNEL channel, ENCODER encoder, encoder_channel1_enum ch1_pin, encoder_channel2_enum ch2_pin)
 {
     pid_init(pid);
-    encoder_quad_init(encoder, ch1_pin, ch2_pin);
+    encoder_dir_init(encoder, ch1_pin, ch2_pin);
     m -> encoder = encoder;
     m -> pin = pin;
     m -> channel = channel;
     m -> pid = pid;
     m -> speed = 0;
     m -> pwm = 0;
-    m -> dt_ms = dt_ms;
     m -> last_cnt = 0;
     m -> total_cnt = 0;
 
@@ -25,15 +24,15 @@ void motor_setPID(motor* m, float kp, float ki ,float kd){
 
 //仅在pid自动控制关闭时才生效
 //否则设置的值会被pid刷新掉
-void setMotorSpeed(motor* m, uint16 pwm){
-	if(pwm >=0){
+void setMotorSpeed(motor* m, int32 pwm){
+	if(pwm >= 0){
 		if(pwm > MOTOR_PWM_LIMIT) pwm = MOTOR_PWM_LIMIT;
 		setWheelDirection(m, FORWARD);
-		pwm_set_duty(m->channel, pwm);
+		pwm_set_duty(m->channel, (uint32)pwm);
 	}else{
 		if(pwm < -MOTOR_PWM_LIMIT) pwm = -MOTOR_PWM_LIMIT;
 		setWheelDirection(m, REVERSE);
-		pwm_set_duty(m->channel, pwm);
+		pwm_set_duty(m->channel, (uint32)(-pwm));
 	}
 }
 
@@ -56,7 +55,7 @@ void updateMotorSpeed(motor* m){
 	if(pwm >=0){
 		if(pwm > MOTOR_PWM_LIMIT) pwm = MOTOR_PWM_LIMIT;
 		setWheelDirection(m, FORWARD);
-		pwm_set_duty(m->channel, pwm);
+		pwm_set_duty(m->channel, (uint32)pwm);
 	}else{
 		if(pwm < -MOTOR_PWM_LIMIT) pwm = -MOTOR_PWM_LIMIT;
 		setWheelDirection(m, REVERSE);
@@ -77,7 +76,7 @@ void motorPID(motor* m){
 	m->pwm += incrementalPID(p->error, p->lastError, p->lastLastError, p->kp, p->ki, p->kd);
 }
 
-int16 Encoder_Update(motor* m)
+int16 Encoder_Update(motor* m, float dt_s)
 {
     int16 now;
     int16 delta;
@@ -92,7 +91,9 @@ int16 Encoder_Update(motor* m)
     m->last_cnt   = now;
     m->total_cnt += delta;
 
-    m->pid->current = m->speed = (float)delta / (float)m->dt_ms;
+    if (0 != dt_s) {
+        m->pid->current = m->speed = (float)delta / (float)dt_s;   // counts/s
+    }
 
     return delta;
 }

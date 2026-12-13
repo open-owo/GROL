@@ -39,8 +39,6 @@
 
 #include "zf_common_headfile.h"
 
-extern volatile uint8 cpu1tickms5;
-extern volatile uint8 cpu1tickms50;
-
+extern volatile uint32 cpu1_ms;
 #endif
 

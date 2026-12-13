@@ -1,5 +1,7 @@
 #ifndef MY_CAMERA_H
 #define MY_CAMERA_H
+
+#include "zf_common_headfile.h"
 #include "zf_device_mt9v03x.h"
 
 #define CAMERA_MAX_WHITE_RUNS   ((MT9V03X_W + 1) / 2)

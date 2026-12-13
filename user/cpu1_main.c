@@ -41,16 +41,153 @@ arrPID motor_forward_pid = {0};
 motor motor_forward = {0};
 ium_kalman kal_x = {0};
 ium_kalman kal_y = {0};
+
+void send(void)
+{
+	static uint8 div = 0;
+    static uint8 t = 2;
+	float ch[8];
+
+	if (++div < t) {
+		return;
+	}
+	div = 0;
+
+    ch[0] = motor_forward.pid->target;   	  /* CH0 目标 counts/us   */
+    ch[1] = motor_forward.speed;         	  /* CH1 实测 counts/us   */
+	ch[2] = motor_forward.pwm;         		  /* CH2 占空比           */
+	ch[3] = motor_forward.pid->kp;            /* CH3 kp              */
+	ch[4] = motor_forward.pid->ki;            /* CH4 ki              */
+	ch[5] = motor_forward.pid->kd;            /* CH5 kd              */
+    ch[6] = (float)motor_forward.total_cnt;   /* CH6 总计数           */
+	ch[7] = motor_forward.pid->error;         /* CHt error           */
+
+	vofa_send(ch, 8U);
+}
+
+#define CMD_BUF_SIZE    32
+static uint8 cmd_buf[CMD_BUF_SIZE];
+static uint8 cmd_len = 0;
+static uint8 cmd_ready = 0;
+
+static float str_to_float(char *s)
+{
+    float v    = 0.0f;
+    float frac = 0.1f;
+    int   sign = 1;
+
+    while (*s == ' ') {
+        s++;
+    }
+		
+    if (*s == '-') {
+        sign = -1;
+        s++;
+    }
+    
+    while ((*s >= '0') && (*s <= '9')) {
+        v = v * 10.0f + (float)(*s - '0');
+        s++;
+    }
+
+    if (*s == '.') {
+        s++;
+        while ((*s >= '0') && (*s <= '9')) {
+            v    += (float)(*s - '0') * frac;
+            frac *= 0.1f;
+            s++;
+        }
+    }
+
+    return (sign < 0) ? -v : v;
+}
+
+static void cmd_process(){
+	if (cmd_ready == 0) {
+     return;
+  }
+	
+	uint8 len = cmd_len;
+	char line[len + 1];
+	for(int i = 0; i < len; i++){
+		line[i] = cmd_buf[i];
+	}
+	line[len] = '\0';
+	cmd_len   = 0;
+	cmd_ready = 0;
+	
+	if (len < 2U || line[0] != '#') {
+        return;
+    }
+
+    switch (line[1]) {
+        case 'K':
+        case 'k':
+            motor_forward.pid->kp = str_to_float(&line[2]);
+            break;
+        case 'I':
+        case 'i':
+            motor_forward.pid->ki = str_to_float(&line[2]);
+            break;
+        case 'D':
+        case 'd':
+            motor_forward.pid->kd = str_to_float(&line[2]);
+            break;
+        case 'T':
+        case 't':
+            motor_forward.pid->target = str_to_float(&line[2]);
+                if (motor_forward.pid->target >  500.0f) motor_forward.pid->target =  500.0f;
+                if (motor_forward.pid->target < -500.0f) motor_forward.pid->target = -500.0f;
+            break;
+        case 'S':
+        case 's':
+            motor_forward.pid->target = 0.0f;
+            motor_forward.pwm         = 0.0f;
+            break;
+        default:
+            break;
+    }
+}
+
+static void byte_process(uint8 rx){
+		if(rx == '#'){
+			cmd_len = 0;
+			cmd_buf[cmd_len] = rx;
+			cmd_len++;
+			return;
+		}
+		
+		if(cmd_len == 0){
+			cmd_ready = 0;
+			return;
+		}
+		
+		if(rx == '\n' || rx == '\r' || rx == ';'){
+			cmd_ready = 1;
+			return;
+		}else if((cmd_len < (CMD_BUF_SIZE - 1))){
+			cmd_buf[cmd_len] = rx;
+			cmd_len++;
+			return;
+		}else{
+			cmd_len = 0;
+			return;
+		}
+}
+
+
 // **************************** 代码区域 ****************************
 void core1_main(void)
 {
     disable_Watchdog();                     // 关闭看门狗
     interrupt_global_enable(0);             // 打开全局中断
     // 此处编写用户代码 例如外设初始化代码等
-    motor_init(&motor_forward, &motor_forward_pid, P21_5, ATOM0_CH2_P21_4, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9, 5);
-    motor_setPID(&motor_forward, 10, 0, 0);
+    motor_init(&motor_forward, &motor_forward_pid, P21_5, ATOM0_CH2_P21_4, TIM4_ENCODER, TIM4_ENCODER_CH1_P02_8, TIM4_ENCODER_CH2_P00_9);
+    motor_setPID(&motor_forward, 1, 0, 0);
     IMU_init();
-    setMotorSpeed(&motor_forward, 500);
+    vofa_init(UART_2, 460800, UART2_TX_P10_5, UART2_RX_P10_6);
+    // setTargetSpeed(&motor_forward, 1000);
+    setMotorSpeed(&motor_forward, 10000);
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();                 // 等待所有核心初始化完毕
     
@@ -60,18 +197,44 @@ void core1_main(void)
 
     pit_ms_init(CCU60_CH1, 1);
     interrupt_global_enable(0);
-    tft180_show_string(5, 110, "string1");
+    system_start();
+    uint32 last_ms = 0;
+    uint32 last_us = system_getval_us();
+
+    static int8 rx_result = 0;
+	static uint8 rx;
     while (TRUE)
     {
         // 此处编写需要循环执行的代码
-        if(cpu1tickms5 >= 5){
-            // Encoder_Update(&motor_forward);
-            // motorPID(&motor_forward);
+        while ((rx_result = vofa_rx_read(&rx)) == 1)
+        {
+            byte_process(rx);
+        }
+            
+        cmd_process();
+
+        if (rx_result == -1)
+        {
+            cmd_len = 0U;
+            cmd_ready = 0U;
+        }
+
+        if((uint32)(cpu1_ms - last_ms) >= 5){
+            uint32 now_us;
+            uint32 dt_us;
+            last_ms = cpu1_ms;
+            now_us  = system_getval_us();
+            dt_us   = now_us - last_us;
+            last_us = now_us;
+
+            float time_s = dt_us / 1000000.0f;
+            Encoder_Update(&motor_forward, time_s);
+            motorPID(&motor_forward);
             // updateMotorSpeed(&motor_forward);
             get_imu_all_data();
-            kalman_updata(&kal_x, get_roll(), gx, 5/1000.0f);
-            kalman_updata(&kal_y, get_pitch(), gy, 5/1000.0f);
-            cpu1tickms5 = 0;
+            kalman_updata(&kal_x, get_roll(), gx, (float)time_s);
+            kalman_updata(&kal_y, get_pitch(), gy, (float)time_s);
+            send();
         }
         // if(cpu1tickms50>=50){
         //     char string1[20];
