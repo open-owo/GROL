@@ -1,4 +1,5 @@
-#include "MY_camera.h"
+#include "zf_common_headfile.h"
+#include "zf_device_mt9v03x.h"
 
 uint8 my_camera_gray[MT9V03X_H][MT9V03X_W];
 uint8 my_camera_binary[MT9V03X_H][MT9V03X_W];
